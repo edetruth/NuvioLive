@@ -24,10 +24,14 @@ jobs:
           SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "ndk;29.0.14206865" "cmake;3.22.1" > /dev/null
+      - name: Add swap (small runner)
+        run: |
+          sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+          free -m
       - name: Empty local properties
         run: touch local.properties local.dev.properties
       - name: Build fullDebug armeabi-v7a
-        run: ./gradlew :app:assembleFullDebug -PlivetvTestBuild=true -PlivetvTestAbiSplits=true -PlivetvTestAbi=armeabi-v7a --stacktrace
+        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs='-Xmx3g -XX:MaxMetaspaceSize=768m' -Pkotlin.daemon.jvm.options=-Xmx2g :app:assembleFullDebug -PlivetvTestBuild=true -PlivetvTestAbiSplits=true -PlivetvTestAbi=armeabi-v7a --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: nl-full-debug-armv7
