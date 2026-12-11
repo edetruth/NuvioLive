@@ -338,6 +338,17 @@ android {
             buildConfigField("boolean", "FEATURE_EXTERNAL_PLAYBACK_KEEP_ALIVE_ENABLED", "false")
             buildConfigField("boolean", "FEATURE_CUSTOM_SERVER_CONNECTIONS_ENABLED", "false")
         }
+        // Nuvio Live: the sports-first app, modelled on playstore (no updater, plugin stubs). Its sources,
+        // app id and switched-off features are set in nuviolive.gradle (applied at the end of this file).
+        create("nuviolive") {
+            dimension = "distribution"
+            buildConfigField("boolean", "FEATURE_PLUGINS_ENABLED", "false")
+            buildConfigField("boolean", "FEATURE_IN_APP_UPDATES_ENABLED", "false")
+            buildConfigField("boolean", "FEATURE_IN_APP_TRAILERS_ENABLED", "false")
+            buildConfigField("boolean", "FEATURE_EXTERNAL_TRAILERS_ENABLED", "true")
+            buildConfigField("boolean", "FEATURE_EXTERNAL_PLAYBACK_KEEP_ALIVE_ENABLED", "false")
+            buildConfigField("boolean", "FEATURE_CUSTOM_SERVER_CONNECTIONS_ENABLED", "false")
+        }
     }
 
     externalNativeBuild {
@@ -910,3 +921,5 @@ extra["dvrMpvVersion"] = dvrMpvVersion
 apply(from = rootProject.file("native/dvr/android.gradle.kts"))
 // Launcher layer: app id, update repo, default account server and extra dependencies (see LAUNCHER_RULES.md).
 apply(from = "launcher.gradle")
+// Nuvio Live flavor (see nuviolive.gradle); after launcher.gradle so its app ids win.
+apply(from = "nuviolive.gradle")

@@ -315,9 +315,18 @@ object SideMenuPages {
     const val SETTINGS = "settings"
     const val CURIO = "curio"
 
+    /** Pages the build flavor switches off (FlavorFeatures): never in the menu or its settings, whatever was saved. */
+    val FLAVOR_OFF: Set<String> = buildSet {
+        val f = com.nuvio.tv.core.build.FlavorFeatures
+        if (f.isOff(f.YOUTUBE)) add(YOUTUBE)
+        if (f.isOff(f.MUSIC)) add(MUSIC)
+        if (f.isOff(f.CURIO)) add(CURIO)
+        if (f.isOff(f.LAUNCHER)) add(APPS)
+    }
+
     val DEFAULT_ORDER = listOf(
         HOME, DISCOVER, SEARCH, LIBRARY, APPS, CURIO, CALENDAR, LIVE_TV, SPORTS, ON_DEMAND, RECORDINGS, YOUTUBE, MUSIC
-    )
+    ) - FLAVOR_OFF
 
     val NAMES = mapOf(
         HOME to "Home", SEARCH to "Search", LIBRARY to "Library", CALENDAR to "Calendar", LIVE_TV to "Live TV",
@@ -340,7 +349,7 @@ object SideMenuPages {
         return out
     }
 
-    fun hidden(saved: String): Set<String> = saved.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    fun hidden(saved: String): Set<String> = saved.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet() + FLAVOR_OFF
 
     /** Live TV's own pages (a thin line goes above the first of them). */
     val LIVE_FAMILY = setOf(LIVE_TV, SPORTS, ON_DEMAND, RECORDINGS)

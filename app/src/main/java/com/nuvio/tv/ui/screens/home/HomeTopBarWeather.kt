@@ -55,6 +55,8 @@ internal object HomeWeather {
 
     /** Fetches when the last answer is older than 30 minutes. Off the main thread; failures leave it as it was. */
     suspend fun refresh(context: Context) {
+        // Off in builds that switch off the IP location lookup (nuviolive): nothing is sent, no weather shows.
+        if (com.nuvio.tv.core.build.FlavorFeatures.isOff(com.nuvio.tv.core.build.FlavorFeatures.IP_WEATHER)) return
         if (System.currentTimeMillis() - fetchedAt < REFRESH_MS && _now.value != null) return
         withContext(Dispatchers.IO) {
             runCatching {

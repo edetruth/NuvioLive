@@ -1,0 +1,31 @@
+// Nuvio Live flavor (`nuviolive`): the sports-first app. Applied last from build.gradle.kts.
+// Everything it switches off is switched off here, by flags and manifest entries, not by deleting code, so
+// upstream merges stay easy. To switch a part back on: take its name out of NUVIO_OFF_FEATURES and/or its
+// entries out of src/nuviolive/AndroidManifest.xml (each block there names its part).
+// Groovy on purpose, like launcher.gradle (a Kotlin script applied with apply(from) cannot see AGP's types).
+
+def nuvioLiveFlavor = "nuviolive"
+
+// Parts this flavor switches off (read through com.nuvio.tv.core.build.FlavorFeatures). Other flavors: none.
+android.defaultConfig.buildConfigField("String", "NUVIO_OFF_FEATURES", "\"\"")
+def nuvioLive = android.productFlavors.getByName(nuvioLiveFlavor)
+nuvioLive.buildConfigField("String", "NUVIO_OFF_FEATURES",
+    "\"youtube,music,curio,vpn,watch_party,launcher,ip_weather,live_tv_sync\"")
+// The other app's Live TV setup sync service: no URL, so nothing is ever sent (LiveTvCloudSync fails closed).
+nuvioLive.buildConfigField("String", "LIVETV_SYNC_URL", "\"\"")
+
+// Sources: the playstore flavor's stubs (no in-app updater, no plugin/dex/QuickJS loader, no loopback ADB).
+android.sourceSets.maybeCreate(nuvioLiveFlavor).java.srcDir("src/playstore/java")
+// Manifest removals, name and icon must beat the build-type layers (src/debug res, src/launcher manifest),
+// so they go on the variant source sets (flavor + build type), which have the highest priority.
+android.buildTypes.all { buildType ->
+    def variantSet = android.sourceSets.maybeCreate(nuvioLiveFlavor + buildType.name.capitalize())
+    variantSet.manifest.srcFile("src/nuviolive/variant/AndroidManifest.xml")
+    variantSet.res.srcDir("src/nuviolive/variant/res")
+}
+
+// App ids: io.github.edetruth.nuviolive, debug io.github.edetruth.nuviolive.debug.
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    if (!variant.productFlavors.any { it.second == nuvioLiveFlavor }) return
+    variant.applicationId.set(variant.buildType == "debug" ? "io.github.edetruth.nuviolive.debug" : "io.github.edetruth.nuviolive")
+}

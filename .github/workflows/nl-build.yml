@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  full-debug-armv7:
+  nuviolive-debug-armv7:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -35,11 +35,20 @@ jobs:
             echo "NUVIO_RELEASE_KEY_PASSWORD=android"
             echo "NUVIO_RELEASE_STORE_PASSWORD=android"
           } >> "$GITHUB_ENV"
-      - name: Build fullDebug armeabi-v7a
-        run: ./gradlew :app:assembleFullDebug --stacktrace -PlivetvTestBuild=true -PlivetvTestAbiSplits=true -PlivetvTestAbi=armeabi-v7a
+      - name: Build nuvioliveDebug armeabi-v7a
+        run: ./gradlew :app:assembleNuvioliveDebug --stacktrace -PlivetvTestBuild=true -PlivetvTestAbiSplits=true -PlivetvTestAbi=armeabi-v7a
+      - name: Package id and permissions
+        run: |
+          AAPT="$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/ | sort -V | tail -1)aapt"
+          for apk in app/build/outputs/apk/nuviolive/debug/*.apk; do
+            "$AAPT" dump badging "$apk" | grep -E "^(package|application-label|uses-permission|launchable-activity|leanback-launchable-activity)"
+            "$AAPT" dump permissions "$apk"
+          done | tee app/build/outputs/apk/nuviolive/debug/aapt-dump.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: nl-full-debug-armv7
-          path: app/build/outputs/apk/full/debug/*.apk
+          name: nl-nuviolive-debug-armv7
+          path: |
+            app/build/outputs/apk/nuviolive/debug/*.apk
+            app/build/outputs/apk/nuviolive/debug/aapt-dump.txt
           if-no-files-found: error
           retention-days: 14

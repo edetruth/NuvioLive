@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nuvio Live flavor (see app/nuviolive.gradle): what it takes out of the merged manifest. Each block names the
+  part it switches off; delete a block to switch that part back on. This file is the variant source set's
+  manifest (flavor + build type), so it outranks src/launcher (build type) and src/main.
+  Not here because the nuviolive flavor never merges src/full: UPDATE_PACKAGES_WITHOUT_USER_ACTION,
+  WRITE_SECURE_SETTINGS, the updater's job/receivers and the app-button accessibility service.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- In-app updater (installs APKs). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+
+    <!-- Music: on-device audio library. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove" />
+
+    <!-- Launcher home mode: wallpaper picker. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
+
+    <!-- VPN module: its foreground service type. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" tools:node="remove" />
+
+    <application>
+        <!-- Playback keep-alive for external players (off in playstore too; FEATURE flag false). -->
+        <service android:name=".core.player.ExternalPlaybackKeepAliveService" tools:node="remove" />
+
+        <!-- Music (and its LAN party page, Spotify login). -->
+        <service android:name=".music.MusicPlaybackService" tools:node="remove" />
+        <service android:name=".music.MusicDownloadService" tools:node="remove" />
+        <service android:name=".music.MusicPartyService" tools:node="remove" />
+        <activity android:name=".music.SpotifyLoginActivity" tools:node="remove" />
+
+        <!-- VPN module (the init provider stays: playback code asks it whether a tunnel is up; none can be). -->
+        <service android:name="com.nuvio.vpn.android.VpnConnectionService" tools:node="remove" />
+        <service android:name="com.wireguard.android.backend.GoBackend$VpnService" tools:node="remove" />
+        <activity android:name="com.nuvio.vpn.android.VpnProfilesActivity" tools:node="remove" />
+        <activity android:name="com.nuvio.vpn.android.VpnPlaybackConsentActivity" tools:node="remove" />
+
+        <!-- Launcher home-screen mode: boot relaunch, key-filter accessibility service, notification reader. -->
+        <receiver android:name=".core.launcher.LauncherBootReceiver" tools:node="remove" />
+        <service android:name=".core.launcher.LauncherAccessibilityService" tools:node="remove" />
+        <service android:name=".core.notification.LauncherNotificationListenerService" tools:node="remove" />
+
+        <activity android:name=".MainActivity">
+            <!-- Launcher home-screen mode: not selectable as the Home app, no Apps-button takeover. -->
+            <intent-filter tools:node="remove">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter tools:node="remove">
+                <action android:name="android.intent.action.ALL_APPS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

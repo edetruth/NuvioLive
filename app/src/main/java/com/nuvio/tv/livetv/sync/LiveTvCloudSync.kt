@@ -757,6 +757,10 @@ class LiveTvCloudSync @Inject constructor(
     }
 
     private suspend fun callOnce(method: String, path: String, body: JSONObject?): Reply = withContext(Dispatchers.IO) {
+        // No service in this build (nuviolive): nothing leaves the device; callers see "not signed in".
+        if (CLOUD_URL.isBlank() || com.nuvio.tv.core.build.FlavorFeatures.isOff(com.nuvio.tv.core.build.FlavorFeatures.LIVE_TV_SYNC)) {
+            return@withContext Reply(401, null)
+        }
         val token = auth.currentAccessTokenOrNull()?.takeIf { it.isNotBlank() }
             ?: return@withContext Reply(401, null)
         val request = Request.Builder()

@@ -1230,7 +1230,8 @@ open class MainActivity : ComponentActivity() {
                             }
                             is AppDeepLink.Party -> {
                                 pendingDeepLinkUrl.value = null
-                                navController.navigate(Screen.WatchParty.createRoute(deepLink.code)) {
+                                // Watch party is off in some builds (nuviolive): the link is dropped.
+                                if (!com.nuvio.tv.core.build.FlavorFeatures.isOff(com.nuvio.tv.core.build.FlavorFeatures.WATCH_PARTY)) navController.navigate(Screen.WatchParty.createRoute(deepLink.code)) {
                                     launchSingleTop = true
                                 }
                             }

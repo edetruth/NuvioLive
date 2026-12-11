@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.core.build.FlavorFeatures
+
 internal enum class SettingsRailGroup {
     YOU,
     LOOK,
@@ -44,8 +46,13 @@ internal fun visibleSettingsCategories(
     when (category) {
         SettingsCategory.ACCOUNT,
         SettingsCategory.PROFILES -> isPrimaryProfile
-        SettingsCategory.WATCH_PARTY -> isWatchPartyAvailable
+        SettingsCategory.WATCH_PARTY -> isWatchPartyAvailable && !FlavorFeatures.isOff(FlavorFeatures.WATCH_PARTY)
         SettingsCategory.DEBUG -> isDebugBuild && !isEssentialMode
+        // Parts the build flavor switches off (nuviolive).
+        SettingsCategory.YOUTUBE -> !FlavorFeatures.isOff(FlavorFeatures.YOUTUBE)
+        SettingsCategory.VPN -> !FlavorFeatures.isOff(FlavorFeatures.VPN)
+        SettingsCategory.DEFAULT_LAUNCHER,
+        SettingsCategory.REMOTE_BUTTONS -> !FlavorFeatures.isOff(FlavorFeatures.LAUNCHER)
         SettingsCategory.EXPERIENCE -> false
         else -> true
     }

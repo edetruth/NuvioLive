@@ -1,0 +1,12 @@
+Nuvio Live
+
+Nuvio Live is a sports-first build (the `nuviolive` flavor) of NuvioTV Launcher.
+
+It is built on the work of:
+- NuvioTV (the Nuvio Android TV app)
+- Nuvio One (by zoga2o3)
+- NuvioTV Launcher (by Br0ck25)
+
+Licensed under the GNU General Public License v3.0 (see LICENSE), like the projects it is built on.
+Third-party components keep their own licenses (see the LICENSE files in their folders and the in-app
+licenses screen).

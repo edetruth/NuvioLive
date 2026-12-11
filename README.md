@@ -1,3 +1,5 @@
+> **Nuvio Live** (this copy): a sports-first build, flavor `nuviolive`. Built on NuvioTV, Nuvio One (zoga2o3) and NuvioTV Launcher (Br0ck25); GPL-3.0 kept. See [NOTICE](NOTICE).
+
 <div align="center">
 
   <img src="assets/brand/app_logo_wordmark_readme.png" alt="Nuvio TV Launcher" width="340" />
