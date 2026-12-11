@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
  */
 internal fun HomeViewModel.observeInstalledAppsRowPipeline() {
     val repository = installedAppsRepository ?: return
+    // Nuvio Live (nuviolive flavor): no Apps row on Home.
+    if (com.nuvio.tv.core.build.FlavorFeatures.isOff(com.nuvio.tv.core.build.FlavorFeatures.LAUNCHER)) return
     viewModelScope.launch {
         // This profile's "Show on Home" switch: hidden, the row gets no apps, and an empty Apps row isn't added.
         kotlinx.coroutines.flow.combine(

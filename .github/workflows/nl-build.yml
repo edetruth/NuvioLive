@@ -26,14 +26,20 @@ jobs:
           "$SDKMANAGER" "ndk;29.0.14206865" "cmake;3.22.1" > /dev/null
       - name: Empty local properties
         run: touch local.properties local.dev.properties
-      - name: Throwaway CI debug keystore
+      - name: Stable debug keystore (repo secrets)
+        env:
+          KS_B64: ${{ secrets.NL_DEBUG_KEYSTORE_B64 }}
+          KS_STORE_PASS: ${{ secrets.NL_DEBUG_STORE_PASSWORD }}
+          KS_KEY_PASS: ${{ secrets.NL_DEBUG_KEY_PASSWORD }}
+          KS_ALIAS: ${{ secrets.NL_DEBUG_KEY_ALIAS }}
         run: |
-          keytool -genkeypair -keystore "$RUNNER_TEMP/ci-debug.jks" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          test -n "$KS_B64" || { echo "NL_DEBUG_KEYSTORE_B64 secret missing"; exit 1; }
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/nl-debug.jks"
           {
-            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/ci-debug.jks"
-            echo "NUVIO_RELEASE_KEY_ALIAS=androiddebugkey"
-            echo "NUVIO_RELEASE_KEY_PASSWORD=android"
-            echo "NUVIO_RELEASE_STORE_PASSWORD=android"
+            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/nl-debug.jks"
+            echo "NUVIO_RELEASE_KEY_ALIAS=$KS_ALIAS"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=$KS_KEY_PASS"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=$KS_STORE_PASS"
           } >> "$GITHUB_ENV"
       - name: Build nuvioliveDebug armeabi-v7a
         run: ./gradlew :app:assembleNuvioliveDebug --stacktrace -PlivetvTestBuild=true -PlivetvTestAbiSplits=true -PlivetvTestAbi=armeabi-v7a
@@ -44,6 +50,12 @@ jobs:
             "$AAPT" dump badging "$apk" | grep -E "^(package|application-label|uses-permission|launchable-activity|leanback-launchable-activity)"
             "$AAPT" dump permissions "$apk"
           done | tee app/build/outputs/apk/nuviolive/debug/aapt-dump.txt
+      - name: Signing certificate SHA-256
+        run: |
+          APKSIGNER="$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/ | sort -V | tail -1)apksigner"
+          for apk in app/build/outputs/apk/nuviolive/debug/*.apk; do
+            "$APKSIGNER" verify --print-certs "$apk" | grep -i "SHA-256" | tee -a app/build/outputs/apk/nuviolive/debug/aapt-dump.txt
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: nl-nuviolive-debug-armv7

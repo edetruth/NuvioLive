@@ -147,6 +147,10 @@ class LauncherMenu(
 /** The side menu's app entries, kept up to date. */
 @Composable
 fun rememberLauncherMenu(): LauncherMenu {
+    // Nuvio Live (nuviolive flavor): no pinned or playing apps in the side menu (a constant per build, so no recomposition issue).
+    if (com.nuvio.tv.core.build.FlavorFeatures.isOff(com.nuvio.tv.core.build.FlavorFeatures.LAUNCHER)) {
+        return remember { LauncherMenu(emptyList(), emptyMap(), null, null) }
+    }
     val context = LocalContext.current
     val repo = remember { launcherApps(context) }
     LaunchedEffect(Unit) {
@@ -239,6 +243,9 @@ class PinnedPages(
 fun rememberPinnedPages(): PinnedPages {
     val context = LocalContext.current
     val repo = remember { launcherApps(context) }
+    if (com.nuvio.tv.core.build.FlavorFeatures.isOff(com.nuvio.tv.core.build.FlavorFeatures.LAUNCHER)) {
+        return remember { PinnedPages(emptyList(), emptyMap(), repo, context.applicationContext) }
+    }
     val pinned by repo.pinned.collectAsState()
     val labels by repo.labels.collectAsState()
     val menuNames by remember { LauncherMenuNames.names(context) }.collectAsState()

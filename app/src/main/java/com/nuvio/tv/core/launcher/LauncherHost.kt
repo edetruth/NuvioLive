@@ -72,6 +72,9 @@ class LauncherHost(
     var handlesHomeKey = false
         private set
 
+    /** Nuvio Live (nuviolive flavor): no launcher behaviour at all. Read on every call, never stored. */
+    private val launcherOn: Boolean get() = !com.nuvio.tv.core.build.FlavorFeatures.isOff(com.nuvio.tv.core.build.FlavorFeatures.LAUNCHER)
+
     /** One-time offer of the native Home role after an update; the result is re-checked, never trusted. */
     private val homeRoleOfferLauncher = activity.registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -86,6 +89,7 @@ class LauncherHost(
     fun onCreate(savedInstanceState: Bundle?, intent: Intent?) {
         LauncherInFront.observe(activity)
         LauncherWatchedGameAlerts.start(activity)
+        if (!launcherOn) return
         if (savedInstanceState == null) {
             captureHomeRequestIntent(intent, fromNewIntent = false)
             captureAppsRequest(intent)
@@ -94,6 +98,7 @@ class LauncherHost(
     }
 
     fun onResume() {
+        if (!launcherOn) return
         refreshHomeRole()
         LauncherSetup.takePendingRoleOffer(activity)?.let { offer ->
             runCatching { homeRoleOfferLauncher.launch(offer) }
@@ -110,6 +115,7 @@ class LauncherHost(
     }
 
     fun onNewIntent(intent: Intent?) {
+        if (!launcherOn) return
         captureHomeRequestIntent(intent)
         captureAppsRequest(intent)
     }
@@ -129,7 +135,7 @@ class LauncherHost(
 
     /** As the launcher, Back never leaves the app and there is no "press back again to exit" prompt. */
     @Suppress("FunctionOnlyReturningConstant")
-    fun suppressAppExit(): Boolean = true
+    fun suppressAppExit(): Boolean = launcherOn
 
     private fun detachMapper() {
         builtMapper()?.let {
@@ -145,6 +151,7 @@ class LauncherHost(
      * the Button Mapper while it is learning a button, the remote's Apps button, or the Home key.
      */
     fun onDispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!launcherOn) return false
         // Button Mapper: while the user is teaching it a button (Settings), that press belongs to it.
         val mapper = builtMapper()
         if (mapper != null && mapper.captureController.isListening()) {
@@ -178,6 +185,7 @@ class LauncherHost(
 
     /** Last look at a key event: a remote button the user gave actions to (only when it has an enabled mapping). */
     fun onMappedKeyEvent(event: KeyEvent): Boolean {
+        if (!launcherOn) return false
         val mapper = builtMapper() ?: return false
         if (event.keyCode == KeyEvent.KEYCODE_HOME) return false
         if (mapper.repository.activeMappingFor(event.keyCode, isGlobal = false) == null) return false

@@ -29,6 +29,8 @@ import com.nuvio.tv.ui.screens.home.HomeViewModel
  */
 @Composable
 fun LauncherSetupGate(activity: ComponentActivity): Boolean {
+    // Nuvio Live (nuviolive flavor): no launcher setup wizard; the app opens on its own home.
+    if (com.nuvio.tv.core.build.FlavorFeatures.isOff(com.nuvio.tv.core.build.FlavorFeatures.LAUNCHER)) return false
     if (com.nuvio.tv.mobile.rememberIsMobileView()) {
         // Fork: the mobile view has no launcher setup (no Home button to take over). Mark it done, so turning
         // the phone sideways later does not bring the wizard up either.
