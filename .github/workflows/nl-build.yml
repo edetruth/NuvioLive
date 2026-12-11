@@ -26,6 +26,15 @@ jobs:
           "$SDKMANAGER" "ndk;29.0.14206865" "cmake;3.22.1" > /dev/null
       - name: Empty local properties
         run: touch local.properties local.dev.properties
+      - name: Throwaway CI debug keystore
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci-debug.jks" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/ci-debug.jks"
+            echo "NUVIO_RELEASE_KEY_ALIAS=androiddebugkey"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=android"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=android"
+          } >> "$GITHUB_ENV"
       - name: Build fullDebug armeabi-v7a
         run: ./gradlew :app:assembleFullDebug --stacktrace -PlivetvTestBuild=true -PlivetvTestAbiSplits=true -PlivetvTestAbi=armeabi-v7a
       - uses: actions/upload-artifact@v4
