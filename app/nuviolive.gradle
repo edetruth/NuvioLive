@@ -29,3 +29,11 @@ androidComponents.onVariants(androidComponents.selector().all()) { variant ->
     if (!variant.productFlavors.any { it.second == nuvioLiveFlavor }) return
     variant.applicationId.set(variant.buildType == "debug" ? "io.github.edetruth.nuviolive.debug" : "io.github.edetruth.nuviolive")
 }
+
+// Unit-test classpath only: build.gradle.kts pins BouncyCastle to 1.82 (release shrink step), Robolectric needs 1.85+.
+// The pin is not needed to run tests, so tests resolve the newer copy.
+configurations.matching { it.name.startsWith("nuvioliveDebugUnitTest") }.configureEach {
+    resolutionStrategy.eachDependency { d ->
+        if (d.requested.group == "org.bouncycastle" && d.requested.name == "bcprov-jdk18on") d.useVersion("1.85.2")
+    }
+}
