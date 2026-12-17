@@ -49,12 +49,31 @@ internal object LauncherWatchedGameAlerts {
         }.getOrNull() ?: return
         val quiet = HomeSportsScores.quietWatched(app)
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
-            combine(SportsLive.alerts, playback.state, SportsLive.cardByChannel, quiet, HomeSportsTicker.showing) { alert, state, cards, on, ticker ->
+            combine(playback.state, SportsLive.cardByChannel, SportsLive.picked, quiet) { state, cards, picked, on ->
                 val watching = state.isPlaying || state.isBuffering || state.userPaused
-                alert?.takeIf { ticker || (on && watching && state.channelKey?.let { key -> cards[key]?.id } == it.event.id) }
+                watchedGameIds(on && watching, state.channelKey, cards.mapValues { it.value.id }, picked)
+            }.collect { SportsLive.quietGames.value = it }
+        }
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
+            combine(SportsLive.alerts, SportsLive.quietGames, HomeSportsTicker.showing) { alert, quietIds, ticker ->
+                alert?.takeIf { ticker || it.event.id in quietIds }
             }.collect { it?.let(SportsLive::done) }
         }
     }
+}
+
+/**
+ * The games on screen now: the one on the playing channel (Live TV card), plus the game picked to watch on that channel
+ * ([picked]: channel key to event id, set for add-on streams too, which have no Live TV card). Empty when not [watching].
+ */
+internal fun watchedGameIds(
+    watching: Boolean,
+    channelKey: String?,
+    cardIdByChannel: Map<String, String>,
+    picked: Pair<String, String>?,
+): Set<String> {
+    if (!watching || channelKey == null) return emptySet()
+    return setOfNotNull(cardIdByChannel[channelKey], picked?.takeIf { it.first == channelKey }?.second)
 }
 
 /** The switch, in Sports settings → Watching under Score Delay. */
