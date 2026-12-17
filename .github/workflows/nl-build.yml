@@ -43,6 +43,8 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Build nuvioliveDebug armeabi-v7a
         run: ./gradlew :app:assembleNuvioliveDebug --stacktrace -PlivetvTestBuild=true -PlivetvTestAbiSplits=true -PlivetvTestAbi=armeabi-v7a
+      - name: Unit tests nuvioliveDebug
+        run: ./gradlew :app:testNuvioliveDebugUnitTest --stacktrace -PlivetvTestBuild=true -PlivetvTestAbiSplits=true -PlivetvTestAbi=armeabi-v7a
       - name: Package id and permissions
         run: |
           AAPT="$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/ | sort -V | tail -1)aapt"
