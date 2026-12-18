@@ -113,7 +113,7 @@ fun LiveTvReminderHost(navController: NavController) {
                 val channel = entry.liveTvRepository().channels.value.firstOrNull { it.key == r.channelKey }
                 finish()
                 if (channel != null) {
-                    entry.liveTvPlayback().play(channel)
+                    entry.liveTvPlayback().playFromSports(channel)
                     navController.navigate(Screen.LiveTv.route) {
                         popUpTo(navController.graph.startDestinationId) { saveState = true }
                         launchSingleTop = true

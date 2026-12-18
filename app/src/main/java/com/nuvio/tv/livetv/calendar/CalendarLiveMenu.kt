@@ -450,7 +450,7 @@ internal fun liveAct(
         val direct = usable.firstOrNull { it.channelKey == saved } ?: if (!record) usable.singleOrNull() else null
         if (direct == null) { state.picker = record; return@launch }
         if (record) LiveTvNotice.show(repo.record(f, direct))
-        else repo.channelOf(direct)?.let { entryPoint.liveTvPlayback().play(it); CalendarNav.openLiveTv() }
+        else repo.channelOf(direct)?.let { entryPoint.liveTvPlayback().playFromSports(it); CalendarNav.openLiveTv() }
     }
 }
 
@@ -531,7 +531,7 @@ internal fun LiveMenuHost(state: LiveMenuState, kicker: String) {
                     else if (!always && had != null) repo.setAlways(e, null)
                 }
                 if (holdRecord || record || System.currentTimeMillis() !in hit.startMs until hit.stopMs) LiveTvNotice.show(repo.record(e, hit))
-                else repo.channelOf(hit)?.let { entryPoint.liveTvPlayback().play(it); CalendarNav.openLiveTv() }
+                else repo.channelOf(hit)?.let { entryPoint.liveTvPlayback().playFromSports(it); CalendarNav.openLiveTv() }
             },
             label = { repo.channelLabel(it) },
             savedText = saved?.first,

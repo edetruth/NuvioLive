@@ -534,6 +534,7 @@ class LiveTvViewModel @Inject constructor(
     fun preview(channel: LiveChannel, watchedIn: String? = null) {
         guideProbe?.stop()
         _catchup.value = null
+        playback.markSportsLaunch(null)
         // Another channel from a provider that's recording: the recording holds a connection.
         recorder.recordings.value.firstOrNull {
             it.isRecording && it.channelKey != channel.key &&
@@ -1826,9 +1827,7 @@ class LiveTvViewModel @Inject constructor(
         val dir = if (settings.value.reverseZap) -direction else direction
         val ui = uiState.value
         val key = ui.rowKey(currentKey, if (settings.value.zapMode == ZapMode.ALL || ui.channels.isEmpty()) ui.allRows else ui.selectedRows)
-        val idx = list.indexOfFirst { it.key == key }
-        val next = if (idx < 0) 0 else Math.floorMod(idx + dir, list.size)
-        return list[next]
+        return zapNeighbour(list, key, dir) { it.key }
     }
 
     /** The channel with this number, looking in the current group first (numbers can repeat). */

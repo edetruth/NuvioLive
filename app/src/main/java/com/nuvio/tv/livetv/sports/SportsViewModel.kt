@@ -159,7 +159,7 @@ class SportsViewModel @Inject constructor(
         playbackJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             channelProbeHost.stopAndJoin()
             if (request != playbackRequest || !stillAllowed()) return@launch
-            playback.play(m.channel)
+            playback.playFromSports(m.channel)
             onStarted()
             if (rememberWatched) runCatching { livePrefs.recordWatched(m.channel.key) }
         }
@@ -192,7 +192,7 @@ class SportsViewModel @Inject constructor(
                 return@launch
             }
             if (request != playbackRequest || !stillAllowed()) return@launch
-            playback.play(ch)
+            playback.playFromSports(ch)
             onReady()
         }
     }

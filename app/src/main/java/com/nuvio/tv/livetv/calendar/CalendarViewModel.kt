@@ -116,7 +116,7 @@ class CalendarViewModel @Inject constructor(
     /** Tunes Live TV to [hit]'s channel. False when it isn't there any more. */
     fun watchLive(hit: CalendarGuideHit): Boolean {
         val ch = repo.channelOf(hit) ?: return false
-        playback.play(ch)
+        playback.playFromSports(ch)
         viewModelScope.launch { runCatching { livePrefs.recordWatched(ch.key) } }
         return true
     }
@@ -197,7 +197,7 @@ class CalendarViewModel @Inject constructor(
     /** Tunes Live TV to the episode's channel. False when it isn't there. */
     fun watchLive(e: CalendarEntry): Boolean {
         val ch = repo.channelFor(e) ?: return false
-        playback.play(ch)
+        playback.playFromSports(ch)
         viewModelScope.launch { runCatching { livePrefs.recordWatched(ch.key) } }
         return true
     }

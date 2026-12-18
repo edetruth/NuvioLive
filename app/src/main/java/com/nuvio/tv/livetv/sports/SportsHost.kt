@@ -108,7 +108,7 @@ fun SportsHost(navController: NavController) {
     fun switchNow(ev: SportsEvent, m: ChannelMatch) {
         armed = null; countdown = null; due = null
         repo.dropReminder(ev.id)
-        entry.sportsPlayback().play(m.channel)
+        entry.sportsPlayback().playFromSports(m.channel)
         openLiveTvFullscreen(navController)
     }
     // A minute before the start: ten seconds' warning (Cancel stops it), then the switch.

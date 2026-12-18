@@ -121,6 +121,13 @@ class LiveTvPlaybackController @Inject constructor(
     private val _state = MutableStateFlow(LivePlaybackState())
     val state: StateFlow<LivePlaybackState> = _state.asStateFlow()
 
+    private val _sportsLaunchKey = MutableStateFlow<String?>(null)
+    /** The channel Sports or the Calendar started; Up/Down then open the info panel (see upDownOpensPanel). */
+    val sportsLaunchKey: StateFlow<String?> = _sportsLaunchKey.asStateFlow()
+    fun markSportsLaunch(key: String?) { _sportsLaunchKey.value = key }
+    /** Plays [channel] as started from Sports or the Calendar. */
+    fun playFromSports(channel: LiveChannel) { play(channel); _sportsLaunchKey.value = channel.key }
+
     private var currentChannel: LiveChannel? = null
     private var stalkerResolveJob: Job? = null
     /** The add-on channel playing (as listed, its link a placeholder): reconnects ask the add-on again. */
@@ -1638,6 +1645,7 @@ class LiveTvPlaybackController @Inject constructor(
     }
 
     fun stop() {
+        _sportsLaunchKey.value = null
         retireDirectResponse()
         pendingProviderTune?.cancel()
         pendingProviderTune = null

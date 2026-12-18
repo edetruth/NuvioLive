@@ -422,7 +422,7 @@ object LiveTvLauncherRows {
                 sports.start()
                 val m = withTimeoutOrNull(15_000) { sports.matches.first { it[arg]?.isNotEmpty() == true } }?.get(arg)?.firstOrNull()
                 if (m != null) {
-                    sportsEntry.sportsPlayback().play(m.channel)
+                    sportsEntry.sportsPlayback().playFromSports(m.channel)
                     runCatching { entry.liveTvPreferences().recordWatched(m.channel.key) }
                     openLiveTvFullscreen(navController)
                 } else {

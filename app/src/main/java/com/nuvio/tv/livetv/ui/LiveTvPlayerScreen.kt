@@ -260,6 +260,7 @@ fun LiveTvPlayerScreen(
     // A recording from Recordings plays here as its own show: no channel switching, no Quick Channels.
     val catchupSession by viewModel.catchup.collectAsStateWithLifecycle()
     val playingRecording = catchupSession?.recordingId != null
+    val sportsLaunchKey by viewModel.playback.sportsLaunchKey.collectAsStateWithLifecycle()
     fun recentChannelsAvailable() = current != null && !playingRecording && playback.catchupTitle == null &&
         !viewModel.playback.shiftIsBehind()
     val rowOn = !playingRecording && settings.panelRow != "OFF" && BarPart.RECENT !in BarPart.parse(settings.barHidden) && rowTabs.isNotEmpty()
@@ -799,7 +800,7 @@ fun LiveTvPlayerScreen(
             .background(if (embedded) Color.Transparent else Color.Black)
             .focusRequester(rootFocus)
             .mobileTap(onClick = { if (bannerVisible || panelFull) { closeFull(); bannerVisible = false } else if (current != null) { panelFull = true; controlFocus = PanelControl.PLAY; showBanner() } else showBanner() }) // Fork: tap the picture to bring the bar up or put it away
-            .mobileSwipeVertical(onUp = { if (!playingRecording) zap(1) }, onDown = { if (!playingRecording) zap(-1) }) // Fork: swipe up or down changes channel on a phone
+            .mobileSwipeVertical(onUp = { if (upDownOpensPanel(sportsLaunchKey, playback.channelKey, Key.DirectionUp)) { panelFull = true; controlFocus = PanelControl.PLAY; showBanner() } else if (!playingRecording) zap(1) }, onDown = { if (upDownOpensPanel(sportsLaunchKey, playback.channelKey, Key.DirectionDown)) { panelFull = true; controlFocus = PanelControl.PLAY; showBanner() } else if (!playingRecording) zap(-1) }) // Fork: swipe up or down changes channel on a phone
             .onPreviewKeyEvent { e ->
                 if (sportsGamesOpen || gamePanelOpen || overlayOpen || dialog != PlayerDialog.NONE) return@onPreviewKeyEvent false
                 val isOk = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
@@ -1084,6 +1085,10 @@ fun LiveTvPlayerScreen(
                             showBanner()
                         }
                         true
+                    }
+                    // Started from Sports or the Calendar: Up/Down open the info panel (CH keys still zap).
+                    upDownOpensPanel(sportsLaunchKey, playback.channelKey, e.key) -> {
+                        panelFull = true; controlFocus = PanelControl.PLAY; showBanner(); true
                     }
                     playingRecording && (code == AndroidKeyEvent.KEYCODE_LAST_CHANNEL || code in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9) -> true
                     e.key == Key.DirectionUp || e.key == Key.ChannelUp -> {
