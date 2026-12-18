@@ -10,7 +10,7 @@ def nuvioLiveFlavor = "nuviolive"
 android.defaultConfig.buildConfigField("String", "NUVIO_OFF_FEATURES", "\"\"")
 def nuvioLive = android.productFlavors.getByName(nuvioLiveFlavor)
 nuvioLive.buildConfigField("String", "NUVIO_OFF_FEATURES",
-    "\"youtube,music,curio,vpn,watch_party,launcher,ip_weather,live_tv_sync\"")
+    "\"youtube,music,curio,vpn,watch_party,launcher,ip_weather,live_tv_sync,app_icon_picker\"")
 // The other app's Live TV setup sync service: no URL, so nothing is ever sent (LiveTvCloudSync fails closed).
 nuvioLive.buildConfigField("String", "LIVETV_SYNC_URL", "\"\"")
 
@@ -22,6 +22,7 @@ android.buildTypes.all { buildType ->
     def variantSet = android.sourceSets.maybeCreate(nuvioLiveFlavor + buildType.name.capitalize())
     variantSet.manifest.srcFile("src/nuviolive/variant/AndroidManifest.xml")
     variantSet.res.srcDir("src/nuviolive/variant/res")
+    variantSet.assets.srcDir("src/nuviolive/variant/assets")
 }
 
 // App ids: io.github.edetruth.nuviolive, debug io.github.edetruth.nuviolive.debug.

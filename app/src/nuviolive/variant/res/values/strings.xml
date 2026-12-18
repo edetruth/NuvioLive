@@ -2,4 +2,14 @@
 <resources>
     <!-- Nuvio Live flavor: the app's name (debug and release). -->
     <string name="app_name">Nuvio Live</string>
+    <!-- Nuvio Live flavor: old-brand strings replaced (see BrandStringsTest). -->
+    <string name="update_installed_title">Nuvio Live updated</string>
+    <string name="iptv_crash_title">"Nuvio Live stopped"</string>
+    <string name="iptv_crash_report_page_title">"Nuvio Live crash report"</string>
+    <string name="iptv_settings_badge_on">"On: the Nuvio Live icon and banner in your chosen color"</string>
+    <string name="iptv_settings_badge_off">"Off: Nuvio Live icons, in your chosen color"</string>
+    <string name="setup_home_body">Android will ask you to choose a Home app. Pick Nuvio Live, then Set as default.</string>
+    <string name="setup_notifications_hint">In the list that opens, switch on Nuvio Live, then press Back.</string>
+    <string name="playback_engine_vlc_desc">libVLC for movies, series and add-on streams.</string>
+    <string name="cd_nuvio_logo">Nuvio Live</string>
 </resources>

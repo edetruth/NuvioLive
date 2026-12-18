@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nuvio Live flavor: old-brand strings replaced (see BrandStringsTest). -->
+    <string name="iptv_crash_title">"Nuvio Live parou"</string>
+    <string name="iptv_crash_report_page_title">"Relatório de falha do Nuvio Live"</string>
+    <string name="iptv_settings_badge_on">"Ativado: ícone e banner do Nuvio Live na cor escolhida"</string>
+    <string name="iptv_settings_badge_off">"Desativado: ícones do Nuvio Live, na cor escolhida"</string>
+    <string name="cd_nuvio_logo">Nuvio Live</string>
+</resources>

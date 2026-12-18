@@ -2,4 +2,12 @@
 <resources>
     <!-- Nuvio Live flavor: brand name, not translated. -->
     <string name="app_name">Nuvio Live</string>
+    <!-- Nuvio Live flavor: old-brand strings replaced (see BrandStringsTest). -->
+    <string name="update_installed_title">"Nuvio Live actualizado"</string>
+    <string name="iptv_crash_title">"Nuvio Live se detuvo"</string>
+    <string name="iptv_crash_report_page_title">"Informe de fallo de Nuvio Live"</string>
+    <string name="iptv_settings_badge_on">"Encendido: el ícono y el banner de Nuvio Live en el color elegido"</string>
+    <string name="iptv_settings_badge_off">"Desactivado: iconos de Nuvio Live, en el color elegido"</string>
+    <string name="playback_engine_vlc_desc">"libVLC para películas, series y transmisiones complementarias."</string>
+    <string name="cd_nuvio_logo">Nuvio Live</string>
 </resources>
