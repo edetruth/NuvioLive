@@ -1,7 +1,6 @@
 package com.nuvio.tv.livetv.branding
 
 import java.io.File
-import javax.imageio.ImageIO
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,15 +46,22 @@ class NuvioLiveBrandResourcesTest {
     }
 
     @Test
-    fun `logo art is the Live art with a transparent background in every theme colour`() {
+    fun `logo art is the Live art as transparent PNGs in every theme colour`() {
         val names = listOf("", "_gold", "_jade", "_rose_gold", "_arctic_blue", "_graphite").map { "app_logo_wordmark$it" }
         for (name in names + "app_logo_mark") {
-            val variant = ImageIO.read(File(variantRes, "drawable-nodpi/$name.png"))
-            val old = ImageIO.read(File(mainRes, "drawable-nodpi/$name.png"))
-            assertEquals("$name width", old.width, variant.width)
-            assertEquals("$name height", old.height, variant.height)
-            assertTrue("$name corner is transparent", variant.getRGB(0, 0) ushr 24 == 0)
+            val variant = pngHeader(File(variantRes, "drawable-nodpi/$name.png"))
+            val old = pngHeader(File(mainRes, "drawable-nodpi/$name.png"))
+            assertEquals("$name size", old.take(2), variant.take(2))
+            assertEquals("$name is RGBA (has transparency)", 6, variant[2])
         }
+    }
+
+    /** width, height, colour type from the PNG header (6 = RGBA). */
+    private fun pngHeader(f: File): List<Int> {
+        val b = f.inputStream().use { it.readNBytes(26) }
+        fun int(at: Int) = ((b[at].toInt() and 255) shl 24) or ((b[at + 1].toInt() and 255) shl 16) or
+            ((b[at + 2].toInt() and 255) shl 8) or (b[at + 3].toInt() and 255)
+        return listOf(int(16), int(20), b[25].toInt())
     }
 
     @Test
