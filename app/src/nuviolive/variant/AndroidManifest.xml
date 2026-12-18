@@ -42,6 +42,13 @@
         <service android:name=".core.launcher.LauncherAccessibilityService" tools:node="remove" />
         <service android:name=".core.notification.LauncherNotificationListenerService" tools:node="remove" />
 
+        <!-- App-icon colour picker: its 5 colour launcher aliases (they bring back the old icon). Only AppIconDefault stays. -->
+        <activity-alias android:name=".launcher.AppIconArcticBlue" tools:node="remove" />
+        <activity-alias android:name=".launcher.AppIconEmerald" tools:node="remove" />
+        <activity-alias android:name=".launcher.AppIconRoseGold" tools:node="remove" />
+        <activity-alias android:name=".launcher.AppIconCopper" tools:node="remove" />
+        <activity-alias android:name=".launcher.AppIconGraphite" tools:node="remove" />
+
         <activity android:name=".MainActivity">
             <!-- Launcher home-screen mode: not selectable as the Home app, no Apps-button takeover. -->
             <intent-filter tools:node="remove">

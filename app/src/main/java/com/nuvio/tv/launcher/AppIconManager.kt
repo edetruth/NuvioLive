@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import com.nuvio.tv.core.build.FlavorFeatures
 import com.nuvio.tv.domain.model.AppIconOption
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,8 +53,11 @@ class AppIconManager @Inject constructor(
     val state: StateFlow<AppIconSettingsState> = _state.asStateFlow()
 
     init {
-        normalizeLauncherEntries()
-        _state.value = AppIconSettingsState(selected = currentOption(), iptvBranding = iptvBranding())
+        // Nuvio Live: no colour aliases in the manifest, so there is nothing to probe or switch.
+        if (!FlavorFeatures.isOff(FlavorFeatures.APP_ICON_PICKER)) {
+            normalizeLauncherEntries()
+            _state.value = AppIconSettingsState(selected = currentOption(), iptvBranding = iptvBranding())
+        }
     }
 
     /** Live TV fork: the Nuvio One Live TV badge on the icon on or off, keeping the chosen color. */

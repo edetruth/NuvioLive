@@ -16,6 +16,8 @@ object FlavorFeatures {
     const val LAUNCHER = "launcher"
     const val IP_WEATHER = "ip_weather"
     const val LIVE_TV_SYNC = "live_tv_sync"
+    /** The app-icon colour picker and its launcher aliases (they bring back the old icon). */
+    const val APP_ICON_PICKER = "app_icon_picker"
 
     val off: Set<String> = parse(BuildConfig.NUVIO_OFF_FEATURES)
 

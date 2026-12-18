@@ -70,6 +70,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.nuvio.tv.core.profile.ProfileLocale
 import com.nuvio.tv.R
+import com.nuvio.tv.core.build.FlavorFeatures
 import com.nuvio.tv.domain.model.AppIconOption
 import com.nuvio.tv.domain.model.AppTheme
 import com.nuvio.tv.domain.model.CustomThemeColors
@@ -315,7 +316,7 @@ fun ThemeSettingsContent(
 
             SectionScalingSettingsCard()
 
-            SettingsGroupCard(
+            if (!FlavorFeatures.isOff(FlavorFeatures.APP_ICON_PICKER)) SettingsGroupCard(
                 modifier = Modifier.fillMaxWidth(),
                 title = stringResource(R.string.appearance_launcher_artwork),
                 subtitle = stringResource(R.string.appearance_launcher_artwork_subtitle)

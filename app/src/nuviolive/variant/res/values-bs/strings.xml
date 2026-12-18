@@ -2,4 +2,6 @@
 <resources>
     <!-- Nuvio Live flavor: brand name, not translated. -->
     <string name="app_name">Nuvio Live</string>
+    <!-- Nuvio Live flavor: old-brand strings replaced (see BrandStringsTest). -->
+    <string name="cd_nuvio_logo">Nuvio Live</string>
 </resources>
